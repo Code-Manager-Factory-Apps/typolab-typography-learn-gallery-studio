@@ -23,6 +23,10 @@ export type State = {
   boards: { id: string; design: Design }[];
 };
 
+export function isComplete(result?: State['results'][string]): boolean {
+  return Boolean(result && result.drill > 0 && result.quiz > 0);
+}
+
 export type StorageAdapter = {
   read(): State;
   write(s: State): void;
@@ -211,8 +215,13 @@ export function exportJSON(): void {
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = 'typolab-progress.json';
-  anchor.click();
-  URL.revokeObjectURL(url);
+  document.body.appendChild(anchor);
+  try {
+    anchor.click();
+  } finally {
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 }
 
 export async function importJSON(file: File): Promise<void> {

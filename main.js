@@ -136,7 +136,7 @@ function App() {
   return h(
     React.Fragment,
     null,
-    h('a', { className: 'skip-link', href: '#content' }, 'Skip to content'),
+    h('a', { className: 'skip-link', href: '#content', onClick(event) { event.preventDefault(); contentRef.current?.focus(); } }, 'Skip to content'),
     h(
       'header',
       { className: 'site-header' },

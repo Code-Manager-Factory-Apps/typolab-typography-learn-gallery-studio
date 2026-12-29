@@ -408,7 +408,7 @@ export async function paint(canvas: HTMLCanvasElement, d: Design): Promise<void>
   const token = (paintTokens.get(canvas) ?? 0) + 1;
   paintTokens.set(canvas, token);
 
-  const loaded = await loadFont(d.font, d.weight);
+  const loaded = await loadFont(d.font, d.weight).catch(() => ({ family: 'Arial' }));
   if (paintTokens.get(canvas) !== token) {
     return;
   }

@@ -1,5 +1,6 @@
+import { chooseLevel } from '../../shared/levels.js';
 import React from 'react';
-import { LEVELS, setLevel, streak, useProgress } from '../../shared/storage.ts';
+import { LEVELS, isComplete, streak, useProgress } from '../../shared/storage.ts';
 import './home.css';
 
 const destinations = [
@@ -10,7 +11,8 @@ const destinations = [
 
 export default function Home() {
   const progress = useProgress();
-  const completed = Object.keys(progress.results).length;
+  const [error, setError] = React.useState('');
+  const completed = Object.values(progress.results).filter(isComplete).length;
   const currentStreak = streak(progress);
 
   return (
@@ -46,9 +48,9 @@ export default function Home() {
 
       <div className="home-practice-row">
         <div className="home-level">
-          <div><p className="kicker">Choose your pace</p><p className="home-level-copy">Your level shapes the lessons you see.</p></div>
+          <div><p className="kicker">Choose your pace</p><p className="home-level-copy">Your level shapes the lessons you see.</p>{error && <p role="alert">{error}</p>}</div>
           <div className="home-level-switch" role="group" aria-label="Learning level">
-            {LEVELS.map((level) => <button key={level} type="button" aria-pressed={progress.level === level} onClick={() => setLevel(level)}>{level}</button>)}
+            {LEVELS.map((level) => <button key={level} type="button" aria-pressed={progress.level === level} onClick={() => chooseLevel(level, setError)}>{level}</button>)}
           </div>
         </div>
         <a className="home-progress" href="#profile" aria-label={`Your archive: ${completed} lessons completed, ${currentStreak} day streak`}>

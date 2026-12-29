@@ -5,7 +5,7 @@ export type Lesson = {
   body: string;
   drill: {
     prompt: string;
-    variants: { sample: string; style: Record<string, string>; label: string }[];
+    variants: { sample: string; supportStyle?: Record<string, string>; style: Record<string, string>; label: string }[];
     answer: number;
     why: string;
   };
@@ -255,6 +255,7 @@ export const lessons: Lesson[] = [
       variants: [
         {
           sample: 'Type Specimen\nFoundry notes on scale and contrast.',
+          supportStyle: { fontSize: '15px', fontWeight: '400', letterSpacing: '0', lineHeight: '1.4' },
           label: 'Weak contrast (17px vs 15px)',
           style: {
             fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
@@ -265,11 +266,12 @@ export const lessons: Lesson[] = [
           },
         },
         {
-          sample: 'TYPE SPECIMEN — 28px\nFoundry notes on scale and contrast.',
+          sample: 'Type Specimen\nFoundry notes on scale and contrast.',
+          supportStyle: { fontSize: '14px', fontWeight: '400', letterSpacing: '0', lineHeight: '1.4' },
           label: 'Strong scale & weight',
           style: {
             fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-            fontSize: '26px',
+            fontSize: '28px',
             fontWeight: '700',
             lineHeight: '1.15',
             letterSpacing: '-0.02em',
@@ -278,6 +280,7 @@ export const lessons: Lesson[] = [
         },
         {
           sample: 'type specimen\nFOUNDRY NOTES ON SCALE AND CONTRAST',
+          supportStyle: { fontSize: '20px', fontWeight: '700', letterSpacing: '0', lineHeight: '1.4' },
           label: 'Inverted emphasis',
           style: {
             fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
@@ -385,10 +388,10 @@ export const lessons: Lesson[] = [
             'Short lines break phrases too often, making the eye jump back every two or three words.',
           label: 'Too narrow (~20 chars)',
           style: {
-            fontFamily: 'Georgia, serif',
-            fontSize: '14px',
+            fontFamily: 'monospace',
+            fontSize: '13px',
             lineHeight: '1.5',
-            maxWidth: '20ch',
+            width: '20ch',
           },
         },
         {
@@ -396,10 +399,10 @@ export const lessons: Lesson[] = [
             'A comfortable measure of roughly forty-five to seventy-five characters per line lets the eye track smoothly across each sentence.',
           label: 'Balanced (~56 chars)',
           style: {
-            fontFamily: 'Georgia, serif',
-            fontSize: '14px',
+            fontFamily: 'monospace',
+            fontSize: '13px',
             lineHeight: '1.5',
-            maxWidth: '56ch',
+            width: '56ch',
           },
         },
         {
@@ -407,10 +410,10 @@ export const lessons: Lesson[] = [
             'An excessively wide measure stretches across the entire viewport so readers lose their place when returning to the left margin on the next line.',
           label: 'Too wide (~95 chars)',
           style: {
-            fontFamily: 'Georgia, serif',
-            fontSize: '14px',
+            fontFamily: 'monospace',
+            fontSize: '13px',
             lineHeight: '1.5',
-            maxWidth: '95ch',
+            width: '95ch',
           },
         },
       ],
@@ -443,6 +446,7 @@ export const lessons: Lesson[] = [
       variants: [
         {
           sample: 'DISPLAY SPECIMEN\nCaption: tight -0.05em tracking',
+          supportStyle: { fontSize: '12px', fontWeight: '400', letterSpacing: '-0.05em', lineHeight: '1.4' },
           label: 'Cramped caption tracking',
           style: {
             fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
@@ -455,6 +459,7 @@ export const lessons: Lesson[] = [
         },
         {
           sample: 'DISPLAY SPECIMEN\nCaption: overly wide +0.2em',
+          supportStyle: { fontSize: '12px', fontWeight: '400', letterSpacing: '0.2em', lineHeight: '1.4' },
           label: 'Over-spaced display',
           style: {
             fontFamily: 'Georgia, serif',
@@ -467,6 +472,7 @@ export const lessons: Lesson[] = [
         },
         {
           sample: 'Display Specimen\nCaption: open spacing for clarity',
+          supportStyle: { fontSize: '12px', fontWeight: '400', letterSpacing: '0.035em', lineHeight: '1.4' },
           label: 'Tight display, open rhythm',
           style: {
             fontFamily: 'Georgia, serif',

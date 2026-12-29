@@ -1,10 +1,18 @@
+import { canStudy, chooseLevel } from '../../shared/levels.js';
 import React, { useEffect, useState } from 'react';
 import { lessons } from './lessons.ts';
-import { checkEntitlement, requestUpgrade } from '../../shared/entitlements.ts';
-import { LEVELS, finish, setLevel, useProgress } from '../../shared/storage.ts';
+import { requestUpgrade } from '../../shared/entitlements.ts';
+import { LEVELS, finish, isComplete, useProgress } from '../../shared/storage.ts';
 import './learn.css';
 
-const isComplete = (result) => Boolean(result && result.drill > 0 && result.quiz > 0);
+function Specimen({ variant }) {
+  if (!variant.supportStyle) return <span className="drill-sample" style={variant.style}>{variant.sample}</span>;
+  const [title, support] = variant.sample.split('\n');
+  return <span className="drill-sample drill-pair">
+    <span style={variant.style}>{title}</span>
+    <span style={variant.supportStyle}>{support}</span>
+  </span>;
+}
 
 export default function Learn({ id }) {
   const progress = useProgress();
@@ -29,19 +37,13 @@ export default function Learn({ id }) {
   }, [id]);
 
   const lesson = id ? lessons.find((item) => item.id === id) : null;
-  const levelLessons = lessons.filter((item) => item.level === progress.level);
+  const listLevel = LEVELS.find((level) => id === level.toLowerCase());
+  const requestedLevel = listLevel || progress.level;
+  const activeLevel = canStudy(requestedLevel) ? requestedLevel : LEVELS[0];
+  const levelLessons = lessons.filter((item) => item.level === activeLevel);
 
-  function chooseLevel(level) {
-    if (level === 'Expert' && !checkEntitlement('learn.expert')) {
-      requestUpgrade();
-      return;
-    }
-    try {
-      setLevel(level);
-      setPersistenceError('');
-    } catch (error) {
-      setPersistenceError(error instanceof Error ? error.message : 'Could not save your level.');
-    }
+  function switchLevel(level) {
+    if (chooseLevel(level, setPersistenceError) && id) window.location.hash = '#learn';
   }
 
   function persistResults(drill, quiz) {
@@ -67,7 +69,7 @@ export default function Learn({ id }) {
     setSelected(null);
     setWrongCount(0);
     setStage('quiz');
-    setFeedback(`Correct. ${lesson.drill.why}`);
+    setFeedback('');
   }
 
   function submitQuiz() {
@@ -101,12 +103,12 @@ export default function Learn({ id }) {
         <div className="learn-levelbar">
           <span className="kicker">YOUR LEVEL</span>
           <div className="learn-levels" role="group" aria-label="Choose lesson level">
-            {LEVELS.map((level) => <button key={level} type="button" className="chip" aria-pressed={progress.level === level} onClick={() => chooseLevel(level)}>{level}</button>)}
+            {LEVELS.map((level) => <button key={level} type="button" className="chip" aria-pressed={activeLevel === level} onClick={() => switchLevel(level)}>{level}</button>)}
           </div>
         </div>
         {persistenceError && <p className="learn-error" role="alert">{persistenceError}</p>}
-        {id && <p className="learn-error" role="status">That lesson link was not found. Choose a lesson from this level.</p>}
-        <div className="learn-list" aria-label={`${progress.level} lessons`}>
+        {id && !listLevel && <p className="learn-error" role="status">That lesson link was not found. Choose a lesson from this level.</p>}
+        <div className="learn-list" aria-label={`${activeLevel} lessons`}>
           {levelLessons.map((item, index) => {
             const result = progress.results[item.id];
             const complete = isComplete(result);
@@ -121,11 +123,20 @@ export default function Learn({ id }) {
     );
   }
 
+  if (!canStudy(lesson.level)) {
+    return <section id="learn" className="learn-view">
+      <a href="#learn">← All available lessons</a>
+      <h1>Expert lessons</h1>
+      <button type="button" className="btn" onClick={requestUpgrade}>View upgrade options</button>
+    </section>;
+  }
+
+  const listHref = `#learn/${lesson.level.toLowerCase()}`;
   const result = progress.results[lesson.id];
   return (
     <section id="learn" className="learn-view">
       <header className="lesson-head">
-        <a href="#learn" className="lesson-back">← All {lesson.level} lessons</a>
+        <a href={listHref} className="lesson-back">← All {lesson.level} lessons</a>
         <p className="kicker">{lesson.level.toUpperCase()} / {String(lessons.filter((item) => item.level === lesson.level).findIndex((item) => item.id === lesson.id) + 1).padStart(2, '0')}</p>
         <h1>{lesson.title}</h1>
         <p className="lesson-body">{lesson.body}</p>
@@ -136,9 +147,9 @@ export default function Learn({ id }) {
 
         {stage === 'drill' && <article className="lesson-card" aria-labelledby="drill-title">
           <p className="kicker">INTERACTIVE DRILL</p><h2 id="drill-title">{lesson.drill.prompt}</h2>
-          <div className="drill-options" role="radiogroup" aria-label="Choose a specimen">
+          <div className="drill-options" data-lesson={lesson.id} role="radiogroup" aria-label="Choose a specimen">
             {lesson.drill.variants.map((variant, index) => <button type="button" role="radio" aria-checked={selected === index} className={`drill-option${selected === index ? ' selected' : ''}`} key={`${lesson.id}-variant-${index}`} onClick={() => { setSelected(index); setFeedback(''); }}>
-              <span className="drill-sample" style={variant.style}>{variant.sample}</span><span className="drill-label"><span>{variant.label}</span><span className="radio-mark" aria-hidden="true" /></span>
+              <Specimen variant={variant} /><span className="drill-label"><span>{variant.label}</span><span className="radio-mark" aria-hidden="true" /></span>
             </button>)}
           </div>
           {feedback && <p className="lesson-feedback" role="status">{feedback}</p>}
@@ -156,11 +167,12 @@ export default function Learn({ id }) {
 
         {stage === 'complete' && <article className="lesson-card lesson-result" aria-live="polite">
           <p className="kicker">LESSON COMPLETE</p><h2>Good eye. Keep going.</h2>
+          <p className="lesson-feedback">{lesson.drill.why}</p>
           <p className="lesson-feedback">{feedback}</p>
           <div className="score-pair"><div><span>DRILL</span><strong>{drillScore}<small> / 100</small></strong></div><div><span>QUIZ</span><strong>{quizScore}<small> / 100</small></strong></div></div>
           {persistenceError ? <p className="learn-error" role="alert">{persistenceError} <button type="button" className="text-button" onClick={retrySave}>Retry saving</button></p> : <p className="save-note">{saved ? 'Progress saved on this device.' : 'Saving progress…'}</p>}
           {result && <p className="save-note">Best saved scores · Drill {result.drill} / Quiz {result.quiz}</p>}
-          <a className="btn" href="#learn">Back to lessons</a>
+          <a className="btn" href={listHref}>Back to lessons</a>
         </article>}
       </div>
     </section>

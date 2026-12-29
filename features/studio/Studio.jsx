@@ -1,3 +1,4 @@
+import { useFontFamily } from '../../shared/useFontFamily.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkEntitlement, requestUpgrade } from '../../shared/entitlements.ts';
 import { fonts, uploadFont } from '../../shared/fonts.ts';
@@ -23,6 +24,7 @@ export default function Studio({ boardId }) {
   const rangeRef = useRef({ start: initialDesign.text.length, end: initialDesign.text.length });
 
   const font = useMemo(() => fonts.find((entry) => entry.id === design.font), [design.font]);
+  const family = useFontFamily(design.font, design.weight);
   const weights = font?.weights ?? [400];
   const missingLocal = design.font.startsWith('local-') && !font;
 
@@ -30,7 +32,7 @@ export default function Studio({ boardId }) {
     if (!savedBoard) return;
     setDesign(savedBoard.design);
     rangeRef.current = { start: savedBoard.design.text.length, end: savedBoard.design.text.length };
-    setNotice(savedBoard.design.font.startsWith('local-') ? 'This board used a local font. Reselect that font to continue.' : 'Board reopened.');
+    setNotice(missingLocal ? 'This board used a local font. Reselect that font to continue.' : 'Board reopened.');
   }, [boardId]);
 
   useEffect(() => {
@@ -59,6 +61,10 @@ export default function Studio({ boardId }) {
     const start = Math.min(rangeRef.current.start, design.text.length);
     const end = Math.min(rangeRef.current.end, design.text.length);
     const nextText = design.text.slice(0, start) + glyph + design.text.slice(end);
+    if (nextText.length > 10000) {
+      setNotice('Select text to replace or delete characters before inserting more. The limit is 10,000.');
+      return;
+    }
     const caret = start + glyph.length;
     update('text', nextText);
     rangeRef.current = { start: caret, end: caret };
@@ -106,7 +112,7 @@ export default function Studio({ boardId }) {
               {missingLocal && <div className="studio-missing-font"><b>Local font unavailable</b><span>Reselect the font file to restore this board’s appearance.</span><button type="button" onClick={() => fileRef.current?.click()}>Reselect font</button></div>}
               {overflow && <span className="studio-clipped">Clipped to sheet · reduce size or text</span>}
             </div>
-            <div className="studio-sheet-caption"><span>SPECIMEN / 800 × 500</span><span>{design.font} · {design.weight}</span></div>
+            <div className="studio-sheet-caption"><span>SPECIMEN / 800 × 500</span><span>{design.font} · {design.weight}{family === 'Arial' && !missingLocal && ' · Fallback preview'}</span></div>
           </div>
           <div className="studio-mobile-tabs" role="tablist" aria-label="Studio controls">
             <button type="button" role="tab" aria-selected={tab === 'type'} onClick={() => setTab('type')}>Type settings</button>
@@ -119,8 +125,8 @@ export default function Studio({ boardId }) {
               <button type="button" role="tab" aria-selected={tab === 'type'} onClick={() => setTab('type')}>Settings</button>
               <button type="button" role="tab" aria-selected={tab === 'glyphs'} onClick={() => setTab('glyphs')}>Glyphs</button>
             </div>
-            {tab === 'type' ? <div className="studio-settings" role="tabpanel">
-              <label className="studio-field studio-family"><span>Family</span><select value={font ? design.font : ''} onChange={(event) => { const selected = fonts.find((entry) => entry.id === event.target.value); if (selected) setDesign((previous) => ({ ...previous, font: selected.id, weight: selected.weights.includes(previous.weight) ? previous.weight : selected.weights[0] })); }}><option value="" disabled>Choose a font</option>{fonts.filter((entry) => !entry.id.startsWith('local-') || entry.id === design.font).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}{entry.id.startsWith('local-') ? ' · local' : ''}</option>)}</select></label>
+            <div hidden={tab !== 'type'} className="studio-settings" role="tabpanel">
+              <label className="studio-field studio-family"><span>Family</span><select value={font ? design.font : ''} onChange={(event) => { const selected = fonts.find((entry) => entry.id === event.target.value); if (selected) setDesign((previous) => ({ ...previous, font: selected.id, weight: selected.weights.includes(previous.weight) ? previous.weight : selected.weights[0] })); }}><option value="" disabled>Choose a font</option>{fonts.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}{entry.id.startsWith('local-') ? ' · local' : ''}</option>)}</select></label>
               <label className="studio-field"><span>Weight</span><select value={weights.includes(design.weight) ? design.weight : weights[0]} onChange={(event) => update('weight', Number(event.target.value))}>{weights.map((weight) => <option key={weight} value={weight}>{weight}</option>)}</select></label>
               <label className="studio-field"><span>Size <b>{design.size}px</b></span><input type="range" min="12" max="180" step="1" value={design.size} onChange={(event) => update('size', Number(event.target.value))} /></label>
               <label className="studio-field"><span>Tracking <b>{design.tracking}px</b></span><input type="range" min="-4" max="24" step="0.5" value={design.tracking} onChange={(event) => update('tracking', Number(event.target.value))} /></label>
@@ -129,7 +135,8 @@ export default function Studio({ boardId }) {
               <label className="studio-field"><span>Case</span><select value={design.casing} onChange={(event) => update('casing', event.target.value)}><option value="none">As typed</option><option value="uppercase">Uppercase</option><option value="lowercase">Lowercase</option></select></label>
               <label className="studio-toggle"><input type="checkbox" checked={design.guides} onChange={(event) => update('guides', event.target.checked)} /><span>Show baseline & x-height guides</span></label>
               <div className="studio-upload"><div><b>Use a local font</b><small>TTF, OTF, or WOFF2 · stays on this device</small></div><button type="button" className="studio-quiet-button" onClick={() => gated('studio.uploadFont', () => fileRef.current?.click())}>Choose file</button><input ref={fileRef} type="file" accept=".ttf,.otf,.woff2,font/ttf,font/otf,font/woff2" hidden onChange={(event) => chooseFont(event.target.files?.[0])} /></div>
-            </div> : <div className="studio-glyph-panel" role="tabpanel"><div className="studio-glyph-heading"><div><p className="kicker">Character / Unicode</p><h2>{glyphName(activeGlyph)}</h2></div><code>U+{activeGlyph.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}</code></div><div className="studio-glyph-grid">{glyphs.map((glyph) => <button type="button" key={glyph} aria-label={`Insert ${glyphName(glyph)}, U+${glyph.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`} onMouseEnter={() => setActiveGlyph(glyph)} onFocus={() => setActiveGlyph(glyph)} onClick={() => insertGlyph(glyph)}>{glyph === ' ' ? '␠' : glyph}</button>)}</div><p className="studio-glyph-hint">Select text in the editor, then choose a character to replace it.</p></div>}
+            </div>
+            {tab === 'glyphs' && <div className="studio-glyph-panel"  role="tabpanel"><div className="studio-glyph-heading"><div><p className="kicker">Character / Unicode</p><h2>{glyphName(activeGlyph)}</h2></div><code>U+{activeGlyph.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}</code></div><div className="studio-glyph-grid" style={{ fontFamily: family, fontWeight: design.weight }}>{glyphs.map((glyph) => <button type="button" key={glyph} aria-label={`Insert ${glyphName(glyph)}, U+${glyph.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`} onMouseEnter={() => setActiveGlyph(glyph)} onFocus={() => setActiveGlyph(glyph)} onClick={() => insertGlyph(glyph)}>{glyph === ' ' ? '␠' : glyph}</button>)}</div><p className="studio-glyph-hint">Select text in the editor, then choose a character to replace it.</p></div>}
             <div className="studio-export"><span className="studio-export-label">Export sheet / 2×</span><button type="button" onClick={() => exportAs('svg')}>SVG <span aria-hidden="true">↗</span></button><button type="button" onClick={() => exportAs('png')}>PNG <span aria-hidden="true">↗</span></button></div>
             <div className="studio-feedback" aria-live="polite">{busy || notice || (overflow ? 'Preview clipped at the sheet edge. Exports need to fit.' : '')}</div>
           </div>

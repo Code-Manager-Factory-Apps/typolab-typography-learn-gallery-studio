@@ -79,3 +79,11 @@
 @media (prefers-reduced-motion: reduce) {
   #learn .learn-row { transition: none; }
 }
+
+#learn .drill-pair { flex-direction: column; align-items: flex-start; gap: 6px; }
+#learn .drill-options[data-lesson="grids"] { grid-template-columns: minmax(0, 1fr); }
+#learn .drill-options:is([data-lesson="grids"], [data-lesson="hierarchy"], [data-lesson="optical"]) .drill-option { display: block; width: 100%; }
+#learn .drill-options:is([data-lesson="grids"], [data-lesson="hierarchy"], [data-lesson="optical"]) .drill-label { max-width: none; border-left: none; border-top: 1px solid var(--learn-rule); }
+#learn [data-lesson="grids"] .drill-option { overflow-x: auto; }
+#learn [data-lesson="grids"] .drill-sample { box-sizing: content-box; min-height: 0; justify-content: flex-start; }
+#learn [data-lesson="grids"] .drill-label { position: sticky; left: 0; }

@@ -151,11 +151,11 @@ function extractLatinWoff2Url(cssText: string): string {
   return srcMatch[2];
 }
 
-async function registerFontFace(alias: string, buffer: ArrayBuffer): Promise<void> {
+async function registerFontFace(alias: string, buffer: ArrayBuffer, weight = 400): Promise<void> {
   if (typeof FontFace === 'undefined' || typeof document === 'undefined' || !document.fonts) {
     return;
   }
-  const face = new FontFace(alias, buffer);
+  const face = new FontFace(alias, buffer, { weight: String(weight) });
   await face.load();
   document.fonts.add(face);
 }
@@ -205,7 +205,7 @@ export function loadFont(id: string, weight: number): Promise<LoadedFont> {
     const buffer = await fontRes.arrayBuffer();
     const mime = detectFontMime(new Uint8Array(buffer)) ?? 'font/woff2';
     const alias = makeSafeAlias(id, resolvedWeight);
-    await registerFontFace(alias, buffer);
+    await registerFontFace(alias, buffer, resolvedWeight);
 
     return {
       family: alias,
