@@ -1,0 +1,515 @@
+#gallery {
+  padding-bottom: 4rem;
+}
+
+#gallery .gallery-masthead {
+  padding: 1.5rem 0 2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+#gallery .gallery-masthead h1 {
+  margin: 0.5rem 0 0.85rem;
+  font-size: clamp(2.4rem, 7vw, 4.75rem);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+#gallery .gallery-deck {
+  max-width: 42rem;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: var(--ink);
+  opacity: 0.85;
+}
+
+#gallery .gallery-controls {
+  padding: 1.25rem 0 1.5rem;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#gallery .gallery-filter-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#gallery .gallery-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+#gallery .gallery-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+#gallery .gallery-chips .chip {
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.1;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+#gallery .gallery-chips .chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+#gallery .gallery-chips .chip:focus-visible,
+#gallery .gallery-clear-btn:focus-visible,
+#gallery .gallery-text-btn:focus-visible,
+#gallery .gallery-retry-btn:focus-visible,
+#gallery .gallery-credit-link:focus-visible,
+#gallery .gallery-rail-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#gallery .gallery-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+#gallery .gallery-count {
+  margin: 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+}
+
+#gallery .gallery-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+#gallery .gallery-clear-btn,
+#gallery .gallery-text-btn,
+#gallery .gallery-retry-btn {
+  font-family: inherit;
+  font-size: 0.85rem;
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+
+#gallery .gallery-clear-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#gallery .gallery-empty {
+  margin: 2rem 0;
+  padding: 2.25rem 1.5rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+#gallery .gallery-empty h2 {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+#gallery .gallery-empty p {
+  margin: 0 0 1.25rem;
+  max-width: 34rem;
+  line-height: 1.45;
+}
+
+#gallery .gallery-wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 1.75rem 0 2.5rem;
+}
+
+#gallery .gallery-print {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--ink);
+  padding: 1.15rem;
+  gap: 1rem;
+  overflow: hidden;
+}
+
+#gallery .gallery-surface-paper {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+#gallery .gallery-surface-ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+#gallery .gallery-print-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid currentColor;
+}
+
+#gallery .gallery-print-level {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid currentColor;
+  font-size: 0.7rem;
+}
+
+#gallery .gallery-accent-mark {
+  position: absolute;
+  top: 0;
+  right: 1.15rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--accent);
+}
+
+#gallery .gallery-specimen-stage {
+  min-height: 11.5rem;
+  display: flex;
+  align-items: center;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+
+#gallery .gallery-surface-ink .gallery-specimen-stage {
+  border-bottom-color: rgba(246, 245, 239, 0.25);
+}
+
+#gallery .gallery-art {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+#gallery .gallery-art-kicker {
+  display: block;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  margin-bottom: 0.5rem;
+}
+
+#gallery .gallery-specimen-headline {
+  margin: 0;
+  font-size: clamp(1.7rem, 5.2vw, 2.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+#gallery .gallery-art-cascade .gallery-specimen-headline {
+  line-height: 0.96;
+}
+
+#gallery .gallery-art-sub,
+#gallery .gallery-art-body {
+  margin: 0.65rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.42;
+  opacity: 0.9;
+}
+
+#gallery .gallery-kerning-word {
+  display: flex;
+  align-items: baseline;
+  font-size: clamp(2.3rem, 9vw, 4.1rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+#gallery .gallery-kern-tight {
+  margin-left: -0.07em;
+}
+
+#gallery .gallery-carets {
+  display: flex;
+  gap: 1.4rem;
+  margin-top: 0.35rem;
+  padding-left: 1.1rem;
+}
+
+#gallery .gallery-carets span {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 7px solid var(--accent);
+}
+
+#gallery .gallery-caps-line {
+  margin: 0;
+  font-size: clamp(1.3rem, 4.8vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+#gallery .gallery-mini-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+#gallery .gallery-mini-cols span {
+  border-top: 2px solid var(--accent);
+  padding-top: 0.25rem;
+}
+
+#gallery .gallery-art-baseline {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 23px,
+    rgba(246, 245, 239, 0.14) 23px,
+    rgba(246, 245, 239, 0.14) 24px
+  );
+  padding: 0.35rem 0;
+}
+
+#gallery .gallery-giant-glyph {
+  margin: 0;
+  font-size: clamp(3.5rem, 13vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+#gallery .gallery-art-slab-reverse .gallery-specimen-headline {
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  letter-spacing: 0.02em;
+}
+
+#gallery .gallery-tabular-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#gallery .gallery-tabular-lead {
+  font-size: clamp(2rem, 7vw, 3.2rem);
+  line-height: 1;
+  color: var(--accent);
+}
+
+#gallery .gallery-tabular-row {
+  font-size: clamp(1.35rem, 4.5vw, 2rem);
+  line-height: 1.08;
+  opacity: 0.85;
+}
+
+#gallery .gallery-hanging-quote {
+  margin: 0;
+  padding-left: 0.9rem;
+  text-indent: -0.45em;
+  font-size: clamp(1.45rem, 4.6vw, 2.15rem);
+  line-height: 1.12;
+  border-left: 2px solid var(--accent);
+}
+
+#gallery .gallery-face-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--accent);
+  font-size: 0.8rem;
+}
+
+#gallery .gallery-surface-ink .gallery-retry-btn {
+  color: var(--paper);
+  border-color: rgba(246, 245, 239, 0.45);
+}
+
+#gallery .gallery-print-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1 1 auto;
+}
+
+#gallery .gallery-print-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+#gallery .gallery-print-title-row h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+#gallery .gallery-print-meta {
+  font-size: 0.78rem;
+  opacity: 0.72;
+}
+
+#gallery .gallery-print-why {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  opacity: 0.9;
+}
+
+#gallery .gallery-print-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8rem;
+}
+
+#gallery .gallery-surface-ink .gallery-print-foot {
+  border-top-color: rgba(246, 245, 239, 0.25);
+}
+
+#gallery .gallery-font-label {
+  opacity: 0.78;
+}
+
+#gallery .gallery-credit-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#gallery .gallery-credit-link:hover {
+  color: var(--accent);
+}
+
+#gallery .gallery-upgrade-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+  border: 1px solid var(--ink);
+}
+
+#gallery .gallery-upgrade-banner p {
+  margin: 0.2rem 0 0;
+}
+
+#gallery .gallery-reading-rail {
+  padding-top: 2rem;
+  border-top: 2px solid var(--ink);
+}
+
+#gallery .gallery-rail-head h2 {
+  margin: 0.35rem 0 1.25rem;
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+
+#gallery .gallery-rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+#gallery .gallery-rail-item {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+#gallery .gallery-rail-source {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#gallery .gallery-rail-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#gallery .gallery-rail-item p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  opacity: 0.82;
+}
+
+@media (min-width: 900px) {
+  #gallery .gallery-filter-row {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  #gallery .gallery-wall {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  #gallery .gallery-span-5 {
+    grid-column: span 5;
+  }
+
+  #gallery .gallery-span-6 {
+    grid-column: span 6;
+  }
+
+  #gallery .gallery-span-7 {
+    grid-column: span 7;
+  }
+
+  #gallery .gallery-rail-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
